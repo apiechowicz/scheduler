@@ -1,1 +1,11 @@
-services: { }
+services:
+  db: # https://stackoverflow.com/questions/75246059/create-a-postgres-database-within-a-docker-compose-yml-file
+    container_name: postgres
+    image: "postgres:18.3-alpine3.23"
+    environment:
+      POSTGRES_DB: scheduler
+      POSTGRES_USER: ${POSTGRES_USER:-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pass}
+      PGDATA: /data/postgres
+    ports:
+      - "5432:5432"
