@@ -1,8 +1,8 @@
 package org.example.scheduler.api;
 
-import org.example.scheduler.infrastructure.db.JobEntity;
-import org.example.scheduler.infrastructure.db.JobRepository;
 import org.example.scheduler.domain.JobStatus;
+import org.example.scheduler.infrastructure.db.JobEntity;
+import org.example.scheduler.infrastructure.db.JobEntityRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,10 +16,10 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/job")
 public class JobController {
-    private final JobRepository jobRepository;
+    private final JobEntityRepository jobEntityRepository; // todo use JobRepository instead
 
-    public JobController(JobRepository jobRepository) {
-        this.jobRepository = jobRepository;
+    public JobController(JobEntityRepository jobEntityRepository) {
+        this.jobEntityRepository = jobEntityRepository;
     }
 
     @PostMapping
@@ -27,11 +27,11 @@ public class JobController {
         JobEntity entity = new JobEntity();
         entity.setPayload(payload);
         entity.setStatus(JobStatus.PENDING);
-        return jobRepository.save(entity).getId();
+        return jobEntityRepository.save(entity).getId();
     }
 
     @GetMapping
     public Optional<JobEntity> getJob(@RequestParam UUID jobId) {
-        return jobRepository.findById(jobId);
+        return jobEntityRepository.findById(jobId);
     }
 }

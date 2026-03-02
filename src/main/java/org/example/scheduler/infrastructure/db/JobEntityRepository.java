@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface JobRepository extends JpaRepository<JobEntity, UUID> {
+public interface JobEntityRepository extends JpaRepository<JobEntity, UUID> {
 }
