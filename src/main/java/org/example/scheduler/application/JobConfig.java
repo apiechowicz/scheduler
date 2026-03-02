@@ -29,8 +29,9 @@ public class JobConfig {
     @Bean
     JobScheduler jobScheduler(ScheduledExecutorService schedulingExecutor,
                               @Value("${scheduler.delay:PT15S}") Duration delay,
-                              JobExecutor jobExecutor
+                              JobExecutor jobExecutor,
+                              JobRepository jobRepository
     ) {
-        return new JobScheduler(schedulingExecutor, delay, jobExecutor);
+        return new JobScheduler(schedulingExecutor, delay, jobExecutor, jobRepository);
     }
 }
