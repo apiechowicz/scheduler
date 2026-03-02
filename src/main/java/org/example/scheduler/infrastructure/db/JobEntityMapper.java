@@ -3,13 +3,16 @@ package org.example.scheduler.infrastructure.db;
 import org.example.scheduler.domain.Job;
 
 public class JobEntityMapper {
-    // todo implement methods
 
     Job fromEntity(JobEntity jobEntity) {
-        return new Job();
+        return new Job(jobEntity.getId(), jobEntity.getPayload(), jobEntity.getStatus());
     }
 
     JobEntity toEntity(Job job) {
-        return new JobEntity();
+        JobEntity jobEntity = new JobEntity();
+        jobEntity.setId(job.getId());
+        jobEntity.setPayload(job.getPayload());
+        jobEntity.setStatus(job.getStatus());
+        return jobEntity;
     }
 }
