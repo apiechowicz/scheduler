@@ -1,0 +1,3 @@
+job:
+  maxExecutionAttempts: 2
+  schedulingEnabled: false

@@ -15,20 +15,24 @@ public class JobScheduler implements AutoCloseable {
     private final Duration delay;
     private final JobExecutor jobExecutor;
     private final JobRepository jobRepository;
+    private final boolean schedulingEnabled;
 
-    public JobScheduler(ScheduledExecutorService schedulingExecutor, Duration delay, JobExecutor jobExecutor, JobRepository jobRepository) {
+    public JobScheduler(ScheduledExecutorService schedulingExecutor, Duration delay, JobExecutor jobExecutor, JobRepository jobRepository, boolean schedulingEnabled) {
         this.schedulingExecutor = schedulingExecutor;
         this.delay = delay;
         this.jobExecutor = jobExecutor;
         this.jobRepository = jobRepository;
+        this.schedulingEnabled = schedulingEnabled;
     }
 
     @PostConstruct
     private void start() {
-        schedulingExecutor.scheduleWithFixedDelay(this::scheduleJobExecution, delay.toMillis(), delay.toMillis(), TimeUnit.MILLISECONDS);
+        if (schedulingEnabled) {
+            schedulingExecutor.scheduleWithFixedDelay(this::performJobExecution, delay.toMillis(), delay.toMillis(), TimeUnit.MILLISECONDS);
+        }
     }
 
-    private void scheduleJobExecution() {
+    void performJobExecution() { // todo visibility changed from private to package private to allow easier testing
         List<Job> pendingJobs = jobRepository.findPendingJobs();
         if (pendingJobs.isEmpty()) {
             log.info("No pending jobs");

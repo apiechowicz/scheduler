@@ -19,3 +19,4 @@ spring:
 
 job:
   maxExecutionAttempts: 3
+  schedulingEnabled: true
