@@ -27,10 +27,6 @@ public class Job {
         this.maxAttempts = maxAttempts;
     }
 
-    public void setRunning() {
-        status = JobStatus.RUNNING;
-    }
-
     public void setSucceeded() {
         status = JobStatus.SUCCEEDED;
         error = null;

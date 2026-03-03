@@ -24,12 +24,6 @@ class JobSchedulerTests {
             "postgres:18.3-alpine3.23"
     );
 
-    @Autowired
-    private JobEntityRepository jobEntityRepository;
-
-    @Autowired
-    private JobScheduler jobScheduler;
-
     @BeforeAll
     static void beforeAll() {
         postgres.start();
@@ -46,6 +40,12 @@ class JobSchedulerTests {
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
     }
+
+    @Autowired
+    private JobEntityRepository jobEntityRepository;
+
+    @Autowired
+    private JobScheduler jobScheduler;
 
     @Test
     void shouldNotExecuteJobWhenThereAreNoJobs() {

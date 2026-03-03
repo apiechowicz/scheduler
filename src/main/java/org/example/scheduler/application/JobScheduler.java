@@ -5,7 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.scheduler.domain.Job;
 
 import java.time.Duration;
-import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
@@ -16,13 +16,16 @@ public class JobScheduler implements AutoCloseable {
     private final JobExecutor jobExecutor;
     private final JobRepository jobRepository;
     private final boolean schedulingEnabled;
+    private final int leaseSeconds;
 
-    public JobScheduler(ScheduledExecutorService schedulingExecutor, Duration delay, JobExecutor jobExecutor, JobRepository jobRepository, boolean schedulingEnabled) {
+    public JobScheduler(ScheduledExecutorService schedulingExecutor, Duration delay, JobExecutor jobExecutor,
+                        JobRepository jobRepository, boolean schedulingEnabled, int leaseSeconds) {
         this.schedulingExecutor = schedulingExecutor;
         this.delay = delay;
         this.jobExecutor = jobExecutor;
         this.jobRepository = jobRepository;
         this.schedulingEnabled = schedulingEnabled;
+        this.leaseSeconds = leaseSeconds;
     }
 
     @PostConstruct
@@ -33,15 +36,13 @@ public class JobScheduler implements AutoCloseable {
     }
 
     void performJobExecution() { // todo visibility changed from private to package private to allow easier testing
-        List<Job> pendingJobs = jobRepository.findPendingJobs();
-        if (pendingJobs.isEmpty()) {
+        Optional<Job> claimedPendingJob = jobRepository.claimPendingJob(leaseSeconds);
+        if (claimedPendingJob.isEmpty()) {
             log.info("No pending jobs");
             return;
         }
-        Job job = pendingJobs.get(0);
+        Job job = claimedPendingJob.get();
         log.info("Running job: {}. Attempt: {}. Payload: {}", job.getId(), job.getAttempt() + 1, job.getPayload());
-        job.setRunning();
-        jobRepository.saveJob(job);
         jobExecutor.execute(job);
     }
 

@@ -4,18 +4,25 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface JobEntityRepository extends JpaRepository<JobEntity, UUID> {
-
     @NativeQuery("""
-            SELECT *
-            FROM job
-            WHERE status = 'PENDING'
-            ORDER BY created_at
-            LIMIT 25;
+            UPDATE job
+            SET status = 'RUNNING',
+                locked_until = now() + (:leaseSeconds || ' seconds')::interval,
+                updated_at = now()
+            WHERE id IN (
+              SELECT id
+              FROM job
+              WHERE status = 'PENDING' AND (locked_until IS NULL OR locked_until < now())
+              ORDER BY created_at
+              FOR UPDATE SKIP LOCKED
+              LIMIT 1
+            )
+            RETURNING *;
             """)
-    List<JobEntity> findPendingJobs(); // todo: future consideration: use pagination
+    Optional<JobEntity> claimPendingJob(int leaseSeconds);
 }

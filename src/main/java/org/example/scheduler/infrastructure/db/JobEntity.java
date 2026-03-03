@@ -52,4 +52,7 @@ public class JobEntity {
 
     @Column(name = "max_attempts")
     private short maxAttempts;
+
+    @Column(name = "locked_until")
+    private ZonedDateTime lockedUntil;
 }

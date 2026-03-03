@@ -4,7 +4,6 @@ import org.example.scheduler.application.JobRepository;
 import org.example.scheduler.domain.Job;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,11 +18,9 @@ public class JobDbRepository implements JobRepository {
     }
 
     @Override
-    public List<Job> findPendingJobs() {
-        List<JobEntity> pendingJobs = jobEntityRepository.findPendingJobs();
-        return pendingJobs.stream()
-                .map(jobEntityMapper::fromEntity)
-                .toList();
+    public Optional<Job> claimPendingJob(int leaseSeconds) {
+        return jobEntityRepository.claimPendingJob(leaseSeconds)
+                .map(jobEntityMapper::fromEntity);
     }
 
     @Override
@@ -31,6 +28,7 @@ public class JobDbRepository implements JobRepository {
         JobEntity jobEntity = jobEntityRepository.findById(job.getId())
                 .orElseGet(JobEntity::new);
         jobEntityMapper.mergeWithEntity(job, jobEntity);
+        jobEntity.setLockedUntil(null);
         JobEntity saved = jobEntityRepository.saveAndFlush(jobEntity);
         return jobEntityMapper.fromEntity(saved);
     }

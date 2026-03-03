@@ -31,8 +31,9 @@ public class JobConfig {
                               @Value("${scheduler.delay:PT15S}") Duration delay,
                               JobExecutor jobExecutor,
                               JobRepository jobRepository,
-                              @Value("${job.schedulingEnabled}") boolean schedulingEnabled
+                              @Value("${job.schedulingEnabled}") boolean schedulingEnabled,
+                              @Value("${job.leaseSeconds}") int leaseSeconds
     ) {
-        return new JobScheduler(schedulingExecutor, delay, jobExecutor, jobRepository, schedulingEnabled);
+        return new JobScheduler(schedulingExecutor, delay, jobExecutor, jobRepository, schedulingEnabled, leaseSeconds);
     }
 }

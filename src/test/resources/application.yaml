@@ -1,3 +1,4 @@
 job:
   maxExecutionAttempts: 2
   schedulingEnabled: false
+  leaseSeconds: 15
