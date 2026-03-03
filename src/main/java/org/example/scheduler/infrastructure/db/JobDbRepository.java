@@ -5,7 +5,6 @@ import org.example.scheduler.domain.Job;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 public class JobDbRepository implements JobRepository {
@@ -31,11 +30,5 @@ public class JobDbRepository implements JobRepository {
         jobEntity.setLockedUntil(null);
         JobEntity saved = jobEntityRepository.saveAndFlush(jobEntity);
         return jobEntityMapper.fromEntity(saved);
-    }
-
-    @Override
-    public Optional<Job> findJob(UUID uuid) {
-        return jobEntityRepository.findById(uuid)
-                .map(jobEntityMapper::fromEntity);
     }
 }

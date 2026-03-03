@@ -17,7 +17,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/job")
 public class JobController {
-    private final JobEntityRepository jobEntityRepository; // todo use JobRepository instead
+    private final JobEntityRepository jobEntityRepository;
     private final short maxExecutionAttempts;
 
     public JobController(JobEntityRepository jobEntityRepository, @Value("${job.maxExecutionAttempts}") short maxExecutionAttempts) {
@@ -27,7 +27,7 @@ public class JobController {
 
     @PostMapping
     public UUID createJob(@RequestBody String payload) {
-        // todo this should be moved out of the controller
+        // todo this should be moved out of the controller and some dto objects should be introduced
         JobEntity entity = new JobEntity();
         entity.setPayload(payload);
         entity.setStatus(JobStatus.PENDING);

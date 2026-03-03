@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 public class LockingTest {
+    // todo tests share a lot of code, helpers could be extracted
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(
             "postgres:18.3-alpine3.23"
     );
