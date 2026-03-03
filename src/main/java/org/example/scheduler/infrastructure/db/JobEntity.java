@@ -45,4 +45,6 @@ public class JobEntity {
     @Column(name = "updated_at")
     @UpdateTimestamp
     private ZonedDateTime updatedAt;
+
+    private String error;
 }

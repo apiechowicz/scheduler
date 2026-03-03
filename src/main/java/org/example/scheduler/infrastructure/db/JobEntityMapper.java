@@ -5,7 +5,7 @@ import org.example.scheduler.domain.Job;
 public class JobEntityMapper {
 
     Job fromEntity(JobEntity jobEntity) {
-        return new Job(jobEntity.getId(), jobEntity.getPayload(), jobEntity.getStatus());
+        return new Job(jobEntity.getId(), jobEntity.getPayload(), jobEntity.getStatus(), jobEntity.getError());
     }
 
     JobEntity toEntity(Job job) {
@@ -13,6 +13,7 @@ public class JobEntityMapper {
         jobEntity.setId(job.getId());
         jobEntity.setPayload(job.getPayload());
         jobEntity.setStatus(job.getStatus());
+        jobEntity.setError(job.getError());
         return jobEntity;
     }
 }

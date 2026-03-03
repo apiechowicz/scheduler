@@ -1,24 +1,46 @@
 package org.example.scheduler.application;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectReader;
+import lombok.extern.slf4j.Slf4j;
 import org.example.scheduler.domain.Job;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Future;
+@Slf4j
+public class JobExecutor {
+    private final ObjectReader jobReader;
+    private final JobRepository jobRepository;
 
-public class JobExecutor implements AutoCloseable {
-    private final ExecutorService executorService;
-
-    public JobExecutor(ExecutorService executorService) {
-        this.executorService = executorService;
+    public JobExecutor(ObjectMapper objectMapper, JobRepository jobRepository) {
+        this.jobReader = objectMapper.readerFor(SimpleWaitingJob.class);
+        this.jobRepository = jobRepository;
     }
 
     public void execute(Job job) {
-        Future<?> submit = executorService.submit(job);
-        // todo wait on submitted job
+        String error = null;
+        try {
+            SimpleWaitingJob simpleWaitingJob = jobReader.readValue(job.getPayload());
+            Thread.sleep(simpleWaitingJob.waitingTimeMillis);
+            if (simpleWaitingJob.shouldFail) {
+                throw new JobExecutionException("Job failed: " + simpleWaitingJob);
+            }
+        } catch (Exception e) {
+            log.error("Exception while running job: {}", job.getId(), e);
+            error = e.getMessage();
+        }
+        updateJob(job, error);
     }
 
-    @Override
-    public void close() throws Exception {
-        executorService.shutdown();
+    @Transactional
+    void updateJob(Job job, String error) {
+        if (error == null) {
+            job.setSucceeded();
+        } else {
+            job.setFailed(error);
+        }
+        jobRepository.saveJob(job);
+    }
+
+    private record SimpleWaitingJob(int waitingTimeMillis, boolean shouldFail) {
     }
 }

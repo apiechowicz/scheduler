@@ -1,24 +1,24 @@
 package org.example.scheduler.application;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
 @Configuration
 public class JobConfig {
     @Bean
-    ExecutorService executorService(@Value("${executor.threads:1}") int executorThreads) {
-        return Executors.newFixedThreadPool(executorThreads);
+    ObjectMapper objectMapper() {
+        return new ObjectMapper();
     }
 
     @Bean
-    JobExecutor jobExecutor(ExecutorService executorService) {
-        return new JobExecutor(executorService);
+    JobExecutor jobExecutor(ObjectMapper objectMapper, JobRepository jobRepository) {
+        return new JobExecutor(objectMapper, jobRepository);
     }
 
     @Bean

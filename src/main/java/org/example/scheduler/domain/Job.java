@@ -4,27 +4,34 @@ import lombok.Getter;
 
 import java.util.UUID;
 
-public class Job implements Runnable {
+public class Job {
     @Getter
     private final UUID id;
     @Getter
     private final String payload;
     @Getter
     private JobStatus status;
+    @Getter
+    private String error;
 
-    public Job(UUID id, String payload, JobStatus status) {
+    public Job(UUID id, String payload, JobStatus status, String error) {
         this.id = id;
         this.payload = payload;
         this.status = status;
-    }
-
-    @Override
-    public void run() {
-        // todo
+        this.error = error;
     }
 
     public void setRunning() {
-        System.out.println("job set running");
-        this.status = JobStatus.RUNNING;
+        status = JobStatus.RUNNING;
+    }
+
+    public void setSucceeded() {
+        status = JobStatus.SUCCEEDED;
+        error = null;
+    }
+
+    public void setFailed(String reason) {
+        status = JobStatus.FAILED;
+        error = reason;
     }
 }
