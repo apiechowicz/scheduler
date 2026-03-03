@@ -28,7 +28,9 @@ public class JobDbRepository implements JobRepository {
 
     @Override
     public Job saveJob(Job job) {
-        JobEntity jobEntity = jobEntityMapper.toEntity(job);
+        JobEntity jobEntity = jobEntityRepository.findById(job.getId())
+                .orElseGet(JobEntity::new);
+        jobEntityMapper.mergeWithEntity(job, jobEntity);
         JobEntity saved = jobEntityRepository.saveAndFlush(jobEntity);
         return jobEntityMapper.fromEntity(saved);
     }

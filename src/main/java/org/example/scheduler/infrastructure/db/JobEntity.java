@@ -47,4 +47,9 @@ public class JobEntity {
     private ZonedDateTime updatedAt;
 
     private String error;
+
+    private short attempt;
+
+    @Column(name = "max_attempts")
+    private short maxAttempts;
 }

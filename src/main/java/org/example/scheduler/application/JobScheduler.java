@@ -35,6 +35,7 @@ public class JobScheduler implements AutoCloseable {
             return;
         }
         Job job = pendingJobs.get(0);
+        log.info("Running job: {}. Attempt: {}. Payload: {}", job.getId(), job.getAttempt() + 1, job.getPayload());
         job.setRunning();
         jobRepository.saveJob(job);
         jobExecutor.execute(job);

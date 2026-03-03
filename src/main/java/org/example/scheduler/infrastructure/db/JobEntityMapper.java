@@ -5,15 +5,22 @@ import org.example.scheduler.domain.Job;
 public class JobEntityMapper {
 
     Job fromEntity(JobEntity jobEntity) {
-        return new Job(jobEntity.getId(), jobEntity.getPayload(), jobEntity.getStatus(), jobEntity.getError());
+        return new Job(
+                jobEntity.getId(),
+                jobEntity.getPayload(),
+                jobEntity.getStatus(),
+                jobEntity.getError(),
+                jobEntity.getAttempt(),
+                jobEntity.getMaxAttempts()
+        );
     }
 
-    JobEntity toEntity(Job job) {
-        JobEntity jobEntity = new JobEntity();
+    void mergeWithEntity(Job job, JobEntity jobEntity) {
         jobEntity.setId(job.getId());
         jobEntity.setPayload(job.getPayload());
         jobEntity.setStatus(job.getStatus());
         jobEntity.setError(job.getError());
-        return jobEntity;
+        jobEntity.setAttempt(job.getAttempt());
+        jobEntity.setMaxAttempts(job.getMaxAttempts());
     }
 }

@@ -21,7 +21,7 @@ public class JobExecutor {
         try {
             SimpleWaitingJob simpleWaitingJob = jobReader.readValue(job.getPayload());
             Thread.sleep(simpleWaitingJob.waitingTimeMillis);
-            if (simpleWaitingJob.shouldFail) {
+            if (job.getAttempt() + 1 != simpleWaitingJob.shouldSucceedAtAttempt) { // the attempt is incremented after the execution
                 throw new JobExecutionException("Job failed: " + simpleWaitingJob);
             }
         } catch (Exception e) {
@@ -36,11 +36,15 @@ public class JobExecutor {
         if (error == null) {
             job.setSucceeded();
         } else {
-            job.setFailed(error);
+            if (job.getAttempt() + 1 < job.getMaxAttempts()) {
+                job.setRetryable(error);
+            } else {
+                job.setFailed(error);
+            }
         }
         jobRepository.saveJob(job);
     }
 
-    private record SimpleWaitingJob(int waitingTimeMillis, boolean shouldFail) {
+    private record SimpleWaitingJob(int waitingTimeMillis, int shouldSucceedAtAttempt) {
     }
 }
